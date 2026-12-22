@@ -4,7 +4,7 @@ async function loadProjects() {
     const projectList = document.getElementById("project-list");
 
     try {
-        const response = await fetch("http://localhost:5000/api/projects");
+        const response = await fetch("https://personal-portfolio-api-5kvk.onrender.com/api/projects");
 
         if (!response.ok) {
             throw new Error("Failed to load projects");
@@ -56,7 +56,7 @@ document.getElementById("contact-form").addEventListener("submit", async functio
     const message = this.querySelector("textarea").value;
 
     try {
-        const response = await fetch("http://localhost:5000/api/contacts", {
+        const response = await fetch("https://personal-portfolio-api-5kvk.onrender.com/api/contacts", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -81,7 +81,7 @@ document.getElementById("contact-form").addEventListener("submit", async functio
 // Display profile from backend
 async function loadProfile() {
     try {
-        const response = await fetch("http://localhost:5000/api/profile");
+        const response = await fetch("https://personal-portfolio-api-5kvk.onrender.com/api/profile");
         const profile = await response.json();
 
         if (!response.ok || !profile) {
