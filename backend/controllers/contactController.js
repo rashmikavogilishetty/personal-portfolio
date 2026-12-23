@@ -1,23 +1,9 @@
 
-
 const Contact = require("../models/Contact");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
-// Gmail configuration
-const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    },
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 20000
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-// Save contact and send email
 exports.addContact = async (req, res) => {
     try {
         const { name, email, message } = req.body;
@@ -28,34 +14,30 @@ exports.addContact = async (req, res) => {
             });
         }
 
-        const contact = await Contact.create({
-            name,
-            email,
-            message
+        await Contact.create({ name, email, message });
+
+        const { data, error } = await resend.emails.send({
+            from: "Portfolio <onboarding@resend.dev>",
+            to: [process.env.RECEIVER_EMAIL],
+            subject: "New Portfolio Contact Message",
+            text: `Name: ${name}\nEmail: ${email}\nMessage: ${message}`,
+            replyTo: email
         });
 
-        try {
-            await transporter.sendMail({
-                from: process.env.EMAIL_USER,
-                to: process.env.RECEIVER_EMAIL,
-                subject: "New Portfolio Contact Message",
-                text: `Name: ${name}\nEmail: ${email}\nMessage: ${message}`
-            });
-
-            res.status(201).json({
-                message: "Message saved and email sent successfully!"
-            });
-
-        } catch (emailError) {
-            console.log("Email Error:", emailError.message);
-
-            res.status(201).json({
+        if (error) {
+            console.error("Resend Error:", error);
+            return res.status(201).json({
                 message: "Message saved, but email could not be sent."
             });
         }
 
+        return res.status(201).json({
+            message: "Message saved and email sent successfully!"
+        });
+
     } catch (error) {
-        res.status(400).json({
+        console.error("Contact Error:", error);
+        return res.status(400).json({
             message: error.message
         });
     }
